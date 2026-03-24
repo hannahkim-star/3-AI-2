@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2월 서부 RT 영업 및 판촉비 현황 대시보드</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --primary: #0f172a;
+      --accent: #3b82f6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444; /* 경고용 빨간색 추가 */
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    body { font-family: 'Pretendard', sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; padding: 20px; }
+    .dashboard { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+    /* Header */
+    .header { grid-column: span 4; display: flex; justify-content: space-between; align-items: flex-end; padding: 10px 0; border-bottom: 2px solid var(--primary); margin-bottom: 10px; }
+    .header h1 { margin: 0; font-size: 24px; font-weight: 700; }
+    .header .date { color: var(--text-muted); font-size: 14px; }
+
+    /* KPI Cards */
+    .card-kpi { background: var(--bg-card); padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-top: 4px solid var(--accent); position: relative; }
+    .card-kpi .label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .card-kpi .value { font-size: 28px; font-weight: 700; margin: 10px 0; color: var(--primary); }
+    .card-kpi .trend { font-size: 12px; font-weight: 600; }
+
+    /* 경고 스타일 추가 */
+    .card-warning { border-top: 4px solid var(--danger); background: #fff5f5; }
+    .card-warning .value { color: var(--danger); animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+    /* Main Charts/Tables Section */
+    .section { background: var(--bg-card); border-radius: 12px; padding: 25px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .section-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+    .section-title::before { content: ''; width: 4px; height: 18px; background: var(--accent); border-radius: 2px; }
+
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+
+    /* Table Style */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; padding: 12px; border-bottom: 2px solid var(--border); color: var(--text-muted); font-weight: 600; }
+    td { padding: 12px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-family: 'Courier New', monospace; font-weight: 600; }
+    .tag { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .tag-blue { background: #dbeafe; color: #1e40af; }
+    .tag-green { background: #dcfce7; color: #166534; }
+    .tag-red { background: #fee2e2; color: #991b1b; }
+
+    /* Chart Container */
+    .chart-container { height: 300px; position: relative; }
+
+    /* 자동 진단 알림창 */
+    .alert-box { grid-column: span 4; background: #fef2f2; border: 1px solid #fee2e2; border-left: 5px solid var(--danger); padding: 15px 20px; border-radius: 8px; display: flex; align-items: center; gap: 15px; }
+    .alert-title { color: var(--danger); font-weight: 800; font-size: 15px; min-width: 100px; }
+    .alert-desc { font-size: 14px; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+<div class="dashboard">
+  <div class="header">
+    <div>
+      <h1>📈 서부 RT 2월 집행 및 영업 현황 대시보드</h1>
+    </div>
+    <div class="date">기준일: 2026-03-19 | 단위: USD ($)</div>
+  </div>
+
+  <div class="alert-box">
+    <div class="alert-title">⚠️ 시스템 경고</div>
+    <div class="alert-desc">판촉비 집행률은 <b>92%</b>에 도달했으나, 판매 달성률이 <b>62%</b>로 현저히 낮습니다. 효율성 재검토가 시급합니다.</div>
+  </div>
+
+  <div class="card-kpi">
+    <div class="label">총 판촉비 집행액</div>
+    <div class="value">$17,678</div>
+    <div class="trend" style="color:var(--success)">▲ 목표 대비 92% 집행</div>
+  </div>
+
+  <div class="card-kpi card-warning">
+    <div class="label">총 판매 실적 (Alert)</div>
+    <div class="value">325<span style="font-size:14px; font-weight:400; margin-left:5px;">건</span></div>
+    <div class="trend" style="color:var(--danger)">❗ 목표(525건) 대비 62% (저조)</div>
+  </div>
+
+  <div class="card-kpi">
+    <div class="label">전략팀 스팟 지급액</div>
+    <div class="value">$1,550</div>
+    <div class="trend" style="color:var(--accent)">7개 주요 팀 지급 완료</div>
+  </div>
+  <div class="card-kpi">
+    <div class="label">평균 건당 집행비</div>
+    <div class="value">$54.3</div>
+    <div class="trend" style="color:var(--text-muted)">전월 대비 안정세</div>
+  </div>
+
+  <div class="section span-2">
+    <div class="section-title">판촉비 항목별 집행 상세</div>
+    <table>
+      <thead>
+        <tr>
+          <th>구분</th>
+          <th>내용</th>
+          <th class="num">계획($)</th>
+          <th class="num">집행($)</th>
+        </tr>
+      </thead>
+      <tbody id="expenseTable">
+        </tbody>
+    </table>
+  </div>
+
+  <div class="section span-2">
+    <div class="section-title">항목별 집행 비중 (%)</div>
+    <div class="chart-container">
+      <canvas id="expenseChart"></canvas>
+    </div>
+  </div>
+
+  <div class="section span-3">
+    <div class="section-title">영업팀별 실적 및 스팟 지급액</div>
+    <table>
+      <thead>
+        <tr>
+          <th>팀명 (SalesTeam)</th>
+          <th>실적 (건수)</th>
+          <th class="num">스팟 인센티브 ($)</th>
+          <th>진행 현황</th>
+        </tr>
+      </thead>
+      <tbody id="teamTable">
+        </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">스팟 지급 Top 5</div>
+    <div class="chart-container">
+      <canvas id="spotChart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 1. 데이터 세팅
+  const expenseData = [
+    { cat: "판매독려", item: "시상금 스팟", plan: 6000, actual: 3710 },
+    { cat: "판매독려", item: "시상품 스팟", plan: 1000, actual: 3400 }, // 초과 항목
+    { cat: "매장관리", item: "매장 운영", plan: 2000, actual: 1024.35 },
+    { cat: "홍보물", item: "브로셔 제작", plan: 1000, actual: 704.6 },
+    { cat: "기타", item: "공통 판촉비", plan: 10000, actual: 8838.95 }
+  ];
+
+  const teamData = [
+    { name: "DATALINKSOFT", count: 94, spot: 300 },
+    { name: "GREENLIFE PURIFIERS", count: 82, spot: 200 },
+    { name: "KLEENWAY", count: 44, spot: 150 },
+    { name: "JS CRYSTAL WATER", count: 41, spot: 700 },
+    { name: "EVERASTHINGS", count: 19, spot: 50 },
+    { name: "AGUA CLEAN USA", count: 14, spot: 50 },
+    { name: "PRIMO APPAREL INC", count: 25, spot: 50 }
+  ].sort((a, b) => b.count - a.count);
+
+  // 2. 테이블 렌더링 (예산 초과 로직 추가)
+  const expTable = document.getElementById('expenseTable');
+  expenseData.forEach(d => {
+    // 집행액이 계획보다 크면 빨간색 강조
+    const isOverBudget = d.actual > d.plan;
+    const colorStyle = isOverBudget ? 'color:var(--danger); font-weight:800;' : 'color:var(--accent)';
+    const warningText = isOverBudget ? ' ⚠️' : '';
+
+    expTable.innerHTML += `<tr>
+      <td><span class="tag tag-blue">${d.cat}</span></td>
+      <td>${d.item}</td>
+      <td class="num">${d.plan.toLocaleString()}</td>
+      <td class="num" style="${colorStyle}">${d.actual.toLocaleString()}${warningText}</td>
+    </tr>`;
+  });
+
+  const tmTable = document.getElementById('teamTable');
+  teamData.forEach(d => {
+    tmTable.innerHTML += `<tr>
+      <td><b>${d.name}</b></td>
+      <td>${d.count} 건</td>
+      <td class="num" style="color:var(--success)">$${d.spot.toLocaleString()}</td>
+      <td><span class="tag tag-green">지급완료</span></td>
+    </tr>`;
+  });
+
+  // 3. 차트 렌더링
+  new Chart(document.getElementById('expenseChart'), {
+    type: 'doughnut',
+    data: {
+      labels: expenseData.map(d => d.item),
+      datasets: [{
+        data: expenseData.map(d => d.actual),
+        backgroundColor: ['#1e293b', '#3b82f6', '#10b981', '#f59e0b', '#6366f1']
+      }]
+    },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  new Chart(document.getElementById('spotChart'), {
+    type: 'bar',
+    data: {
+      labels: teamData.slice(0, 5).map(d => d.name.split(' ')[0]),
+      datasets: [{
+        label: '스팟 금액 ($)',
+        data: teamData.slice(0, 5).map(d => d.spot),
+        backgroundColor: '#3b82f6',
+        borderRadius: 5
+      }]
+    },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+
+</body>
+</html>
